@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNS Pribadi Android Generator</title>
+    <!-- Memuat Tailwind CSS untuk styling modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Menggunakan Font Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e0f2f1; /* Warna hijau muda untuk tema Android/Optimasi */
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #00897b; /* Teal */
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-start md:items-center justify-center p-4">
+
+    <!-- Kontainer Utama Aplikasi -->
+    <div class="bg-white p-6 md:p-8 w-full max-w-lg rounded-xl shadow-2xl transition-all duration-300 mt-8 md:mt-0">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">DNS Pribadi Android Setup</h1>
+        <p class="text-sm text-gray-500 mb-6">Membantu Anda menemukan hostname DNS tercepat untuk optimasi.</p>
+
+        <!-- Bagian Kontrol On/Off -->
+        <div class="flex justify-between items-center mb-6 border-b pb-4">
+            <span class="text-xl font-semibold text-gray-700">Status Generator</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="toggleSwitch" onchange="toggleGenerator()">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <!-- Panel Input dan Output -->
+        <div id="controlPanel" style="display: none;">
+            
+            <!-- Input Domain (untuk konteks) -->
+            <div class="space-y-4 mb-6">
+                <label for="domainInput" class="block text-sm font-medium text-gray-700">1. Masukkan Domain yang Ingin Dioptimasi (Contoh: shopee.co.id):</label>
+                <input type="text" id="domainInput" placeholder="Ketik domain Anda di sini..." 
+                       class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150 ease-in-out">
+            </div>
+
+            <!-- Tombol Generate -->
+            <button onclick="generateRecommendedDNS()" id="generateButton" 
+                    class="w-full bg-teal-600 text-white py-3 rounded-lg font-semibold hover:bg-teal-700 transition duration-150 shadow-md mb-6">
+                Generate Hostname & Panduan
+            </button>
+            
+            <!-- Hasil Hostname yang Direkomendasikan -->
+            <div id="resultPanel" class="p-4 bg-teal-50 border border-teal-200 rounded-xl shadow-inner hidden">
+                <h3 class="text-lg font-bold text-teal-700 mb-3 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.885l2.495-2.495-1.101-1.102a4 4 0 00-5.656 0l-4 4a4 4 0 005.656 5.656l1.102-1.101zm0 0l2.495 2.495 1.101-1.102a4 4 0 000-5.656l-4-4a4 4 0 00-5.656 0l-1.102 1.101"></path></svg>
+                    2. Hostname DNS Pribadi yang Direkomendasikan
+                </h3>
+                <textarea id="hostsEntry" class="w-full h-10 p-2 border border-gray-300 rounded-lg bg-white resize-none font-mono text-base" readonly></textarea>
+                <button onclick="copyHostsEntry()" id="copyButton" class="mt-3 w-full bg-teal-500 text-white py-2 rounded-lg hover:bg-teal-600 transition duration-150 disabled:bg-gray-400">
+                    Salin Hostname
+                </button>
+            </div>
+        </div>
+
+        <!-- Bagian Panduan Manual Android -->
+        <div id="manualGuide" class="mt-6 pt-4 border-t border-gray-200" style="display: none;">
+            <h3 class="text-xl font-semibold text-gray-800 mb-3 flex items-center">
+                <svg class="w-5 h-5 mr-2 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                3. Langkah Penerapan Manual di Android (Wajib)
+            </h3>
+            <p class="text-sm text-red-600 mb-3 bg-red-50 p-3 rounded-lg border border-red-200">
+                Aplikasi ini tidak bisa mengubahnya secara otomatis. Anda harus memasukkan Hostname di atas ke Pengaturan Handphone Anda.
+            </p>
+            <ol class="list-decimal list-inside text-sm text-gray-600 space-y-2">
+                <li>Buka **Pengaturan (Settings)** di ponsel Android Anda.</li>
+                <li>Pilih **Jaringan & Internet (Network & Internet)**.</li>
+                <li>Cari dan ketuk **DNS Pribadi (Private DNS)**.</li>
+                <li>Pilih opsi **Nama Host Penyedia DNS Pribadi (Private DNS provider hostname)**.</li>
+                <li>**Tempel (Paste)** Hostname yang telah Anda salin dari atas (`hostsEntry`) ke kolom yang tersedia.</li>
+                <li>Ketuk **Simpan (Save)**. Akses Anda kini dioptimasi!</li>
+            </ol>
+        </div>
+
+        <!-- Bagian Footer untuk Status -->
+        <div class="mt-6 text-center">
+            <p id="appStatus" class="text-sm font-medium text-gray-400">Status: Nonaktif</p>
+        </div>
+
+    </div>
+
+    <script type="module">
+        // Hostname DNS over HTTPS (DoH) yang dikenal tercepat dan andal
+        const RECOMMENDED_DNS_HOSTNAME = 'one.one.one.one'; 
+
+        const toggleSwitch = document.getElementById('toggleSwitch');
+        const controlPanel = document.getElementById('controlPanel');
+        const manualGuide = document.getElementById('manualGuide');
+        const appStatus = document.getElementById('appStatus');
+        const domainInput = document.getElementById('domainInput');
+        const hostsEntry = document.getElementById('hostsEntry');
+        const copyButton = document.getElementById('copyButton');
+        const resultPanel = document.getElementById('resultPanel');
+
+        /**
+         * Mengaktifkan/Menonaktifkan Generator dan panel kontrol.
+         */
+        window.toggleGenerator = function() {
+            const isActive = toggleSwitch.checked;
+            
+            if (isActive) {
+                controlPanel.style.display = 'block';
+                manualGuide.style.display = 'block';
+                appStatus.textContent = 'Status: Aktif. Siap menghasilkan Hostname.';
+                appStatus.classList.remove('text-gray-400');
+                appStatus.classList.add('text-teal-600');
+                // Tampilkan hostname default saat ON
+                hostsEntry.value = RECOMMENDED_DNS_HOSTNAME;
+                resultPanel.classList.remove('hidden');
+                copyButton.disabled = false;
+            } else {
+                controlPanel.style.display = 'none';
+                manualGuide.style.display = 'none';
+                resultPanel.classList.add('hidden');
+                appStatus.textContent = 'Status: Nonaktif';
+                appStatus.classList.remove('text-teal-600');
+                appStatus.classList.add('text-gray-400');
+                hostsEntry.value = '';
+            }
+        }
+
+        /**
+         * Menghasilkan Hostname yang direkomendasikan.
+         * Catatan: Karena fitur "Private DNS" Android menggunakan DoH Hostname,
+         * kami merekomendasikan hostname penyedia tercepat (bukan domain input).
+         */
+        window.generateRecommendedDNS = function() {
+            const domain = domainInput.value.trim().toLowerCase();
+            
+            // Logika: Tampilkan DNS Hostname tercepat. Domain input hanya untuk konteks.
+            hostsEntry.value = RECOMMENDED_DNS_HOSTNAME;
+            resultPanel.classList.remove('hidden');
+            copyButton.disabled = false;
+            
+            if (domain) {
+                 appStatus.textContent = `Status: Aktif. Hostname untuk optimasi domain '${domain}' siap disalin.`;
+            } else {
+                appStatus.textContent = `Status: Aktif. Hostname global tercepat siap disalin.`;
+            }
+            
+            showToast("Hostname berhasil di-generate! Salin dan terapkan secara manual.");
+        }
+
+        /**
+         * Fungsi untuk menyalin teks ke clipboard.
+         */
+        window.copyHostsEntry = function() {
+            const textToCopy = hostsEntry.value;
+            const el = document.createElement('textarea');
+            el.value = textToCopy;
+            el.setAttribute('readonly', '');
+            el.style.position = 'absolute';
+            el.style.left = '-9999px';
+            document.body.appendChild(el);
+            el.select();
+            
+            try {
+                // Fallback for secure copy
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("Hostname berhasil disalin! Sekarang ikuti Langkah Manual.");
+                } else {
+                    showToast("Gagal menyalin. Salin manual.");
+                }
+            } catch (err) {
+                 showToast("Gagal menyalin. Salin manual.");
+            }
+            
+            document.body.removeChild(el);
+        };
+
+        /**
+         * Menampilkan notifikasi singkat (toast)
+         */
+        function showToast(message) {
+            const toastId = 'app-toast';
+            let toast = document.getElementById(toastId);
+            
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = toastId;
+                toast.className = "fixed bottom-5 left-1/2 transform -translate-x-1/2 px-4 py-2 bg-gray-800 text-white text-sm rounded-lg shadow-xl opacity-0 transition-opacity duration-300 z-50";
+                document.body.appendChild(toast);
+            }
+
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 3000);
+        }
+
+        // Inisialisasi: Pastikan status awal Nonaktif
+        document.addEventListener('DOMContentLoaded', () => {
+            toggleGenerator();
+        });
+
+    </script>
+</body>
+</html>
+
